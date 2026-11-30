@@ -24,7 +24,11 @@ model = init_chat_model(model_provider="openai", model="gpt-5.2", temperature=0.
 
 chain = prompt | model
 
-chain_with_history = RunnableWithMessageHistory(chain, get_chat_history, input_messages_key="input", history_messages_key="history")
+chain_with_history = RunnableWithMessageHistory(
+    chain,
+    get_chat_history,
+    input_messages_key="input",
+    history_messages_key="history")
 
 config = {"configurable": {"session_id": "user-123"}}
 
