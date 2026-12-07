@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr = Field(..., description="OpenAI API 키")
     default_model: str = Field("gpt-5.2", description="기본모델")
 
+    brave_api_key: SecretStr = Field(..., description="Brave API 키")
+
     debug: bool = Field(False, description="디버그 모드")
 
     opensearch_host: str = Field("localhost", description="OpenSearch 호스트 주소")
