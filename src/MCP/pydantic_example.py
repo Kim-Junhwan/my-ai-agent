@@ -1,5 +1,6 @@
 from typing import Optional
 from langchain.chat_models import init_chat_model
+from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
 
@@ -11,13 +12,17 @@ class LeaveRequest(BaseModel):
     reason: str = Field(description="휴가 사유를 간단히 요약")
 
 
-model = init_chat_model(model_provider="openai", model="gpt-5.2")
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "당신은 HR 시스템의 휴가 신청 정보 추출 전문가입니다. 직원의 휴가 신청 내용을 분석하여 정확하게 정보를 추출해주세요."),
+    ("user", "{inquiry}")
+])
+model = init_chat_model(model_provider="openai", model="gpt-5.2", temperature = 0)
 
 structured_model = model.with_structured_output(LeaveRequest)
 
-inquiry = "EMP001 직원이 2024년 12월 23일부터 12월 27일까지 가족 여행으로 연차 신청합니다."
+chain = prompt | structured_model
 
-result = structured_model.invoke(inquiry)
+result = chain.invoke({"inquiry": "EMP002 직원이 몸이 안 좋아서 내일부터 3일간 병가를 신청합니다."})
 
 print(f"직원 ID: {result.employee_id}")
 print(f"휴가 유형: {result.leave_type}")
