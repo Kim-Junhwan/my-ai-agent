@@ -1,7 +1,6 @@
 from typing import List, Literal
 
 from langchain.chat_models import init_chat_model
-from openai import api_key
 from pydantic import BaseModel, Field
 
 from my_agent.config import get_settings
@@ -12,7 +11,7 @@ class LeaveRequestItem(BaseModel):
     start_date: str = Field(description="휴가 시작일(YYYY-MM-DD형식)")
 
 class LeaveRequestBatch(BaseModel):
-    requests: List[LeaveRequestItem] = Field(desciption="각 휴가 신청 정보 목록")
+    requests: List[LeaveRequestItem] = Field(description="각 휴가 신청 정보 목록")
 
 model = init_chat_model(model_provider="openai", model="gpt-5.2", temperature = "0", api_key = get_settings().openai_api_key)
 
