@@ -1,24 +1,32 @@
 from typing import TypedDict
+from unittest import result
 
-from asyncio import graph
-
-from langgraph.graph import StateGraph
+from langgraph.graph import END, START, StateGraph
 
 
 class State(TypedDict):
-    message: str
-    count: int
+    text: str
+    step: int
 
-def greet(state: State) -> State:
-    return {"message": "안녕하세요!", "count": state["count"]+1}
+def step_a(state: State) -> State:
+    return {"text": "A 완료", "step":1}
 
-def process(state: State) -> State:
-    return {"message": f"{state['message']} 처리 완료", "count": state["count"]+1}
+def step_b(state: State) -> State:
+    return {"text": f"{state['text']} -> B 완료", "step":2}
 
-def finish(state: State) -> State:
-    return {"message": f"{state['message']} (총 {state['count']}단계)", "count":state["count"]}
+def step_c(state: State) -> State:
+    return {"text": f"{state['text']} -> c 완료", "step": 3}
 
 graph = StateGraph(State)
-graph.add_node("greet", greet)
-graph.add_node("process", process)
-graph.add_node("finish", finish)
+graph.add_node("step_a", step_a)
+graph.add_node("step_b", step_b)
+graph.add_node("step_c", step_c)
+
+graph.add_edge(START, "step_a")
+graph.add_edge("step_a", "step_b")
+graph.add_edge("step_b", "step_c")
+graph.add_edge("step_c", END)
+
+app = graph.compile()
+result = app.invoke({"text": "", "step": 0})
+print(result)
