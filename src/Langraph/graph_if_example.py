@@ -44,6 +44,11 @@ graph.add_edge(Node.ZERO, END)
 graph.add_edge(Node.NEGATIVE, END)
 
 app = graph.compile()
-print(app.invoke({"number":5, "result":""}))
-print(app.invoke({"number":0, "result":""}))
-print(app.invoke({"number":-5, "result":""}))
+# print(app.invoke({"number":5, "result":""}))
+# print(app.invoke({"number":0, "result":""}))
+# print(app.invoke({"number":-5, "result":""}))
+
+for i, chunk in enumerate(app.stream({"number": 10}, stream_mode="debug"), 1):
+    print(f"{i} 단계")
+    print(chunk)
+    print()
